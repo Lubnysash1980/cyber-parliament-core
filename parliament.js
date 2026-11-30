@@ -1,20 +1,193 @@
-import {Seal} from './seal.js';
-import fs from 'fs';
-const C={levels:7,coresPerLevel:5,workersPerCore:3,repairThreshold:0.03,biasFile:'parliament_bias.json',timeDeviation:{enabled:true,nightFactor:0.8,dayFactor:1.2}};
-export class CyberParliament{constructor(c={}){this.c={...C,...c};this.s=new Seal();this.b=this._l();this.h=[];this.pb=false;}
-_l(){try{return JSON.parse(fs.readFileSync(this.c.biasFile)).bias;}catch(e){return 1.0;}}_s(){try{fs.writeFileSync(this.c.biasFile,JSON.stringify({bias:this.b,logHash:this.s.logHash}));}catch(e){}}
-_w(i,b,id){let v=0;for(let x=0;x<20;x++)v+=Math.sin(i+id+x)*Math.cos(x);return v*b;}
-_c(i,b,cid){let a=[];for(let w=0;w<this.c.workersPerCore;w++)a.push(this._w(i,b,cid*100+w));a.sort((x,y)=>x-y);return a[Math.floor(a.length/2)];}
-_lv(i,b,lid){let a=[];for(let c=0;c<this.c.coresPerLevel;c++)a.push(this._c(i,b,lid*1000+c));a.sort((x,y)=>x-y);return a[Math.floor(a.length/2)];}
-_con(l){let r=l*(0.98+0.04*Math.sin(Date.now()/10000));return(l+r)/2;}
-_r(p,c){let ch=Math.abs(c-p)/(Math.abs(p)||1);if(ch>this.c.repairThreshold)this.b*=0.97;else this.b*=1.001;this.b=Math.min(5,Math.max(0.2,this.b));this._s();}
-blockSeal(){this.s.block();console.warn('⚠️ Parliament blocked Seal');}
-blockParliament(){this.pb=true;console.warn('⚠️ Seal blocked Parliament');}
-process(i,h=new Date().getHours()){if(this.pb)throw Error('Parliament blocked');let s=i;if(this.c.timeDeviation.enabled){let f=1;if(h>=0&&h<6)f=this.c.timeDeviation.nightFactor;else if(h>=12&&h<18)f=this.c.timeDeviation.dayFactor;s*=f;}
-let out=[];
-for(let l=1;l<=this.c.levels;l++){let loc=this._lv(s,this.b,l);let o=this._con(loc);let sg;try{sg=this.s.sign({lvl:l,input:s,output:o,bias:this.b,hour:h});}catch(e){if(e.message==='Seal blocked'){this.s.unblock();sg=this.s.sign({lvl:l,input:s,output:o,bias:this.b,hour:h});}else throw e;}
-out.push(sg);this._r(s,o);s=o;}
-let last=out[out.length-1];if(!this.s.verify(last)){console.error('❌ Invalid seal');this.blockSeal();let avg=this.h.slice(-10).reduce((a,b)=>a+b.output,0)/10;this._r(avg,s);}
-if(Math.abs(this.b-1.0)>0.03){console.warn('⚠️ Bias >3% -> Seal blocks Parliament');this.blockParliament();}
-this.h.push({ts:Date.now(),output:s,bias:this.b});if(this.h.length>50)this.h.shift();return{output:s,logHash:this.s.logHash.slice(0,16),levels:out};}
-getStatus(){return{bias:this.b,historyLength:this.h.length,lastOutput:this.h.slice(-1)[0]?.output,sealBlocked:this.s.isBlocked(),parliamentBlocked:this.pb};}}
+import fs from "node:fs";
+import { Seal } from "./seal.js";
+
+const DEFAULTS = {
+    levels: 7,
+    coresPerLevel: 5,
+    workersPerCore: 3,
+    repairThreshold: 0.03,
+    biasFile: "parliament_bias.json",
+    timeDeviation: {
+        enabled: true,
+        nightFactor: 0.8,
+        dayFactor: 1.2,
+    },
+};
+
+export class CyberParliament {
+    constructor(config = {}) {
+        this.c = {
+            ...DEFAULTS,
+            ...config,
+            timeDeviation: {
+                ...DEFAULTS.timeDeviation,
+                ...(config.timeDeviation || {}),
+            },
+        };
+        this.s = new Seal();
+        this.b = this._loadBias();
+        this.h = [];
+        this.pb = false;
+    }
+
+    _loadBias() {
+        try {
+            const state = JSON.parse(fs.readFileSync(this.c.biasFile, "utf8"));
+            const bias = Number(state.bias);
+            if (Number.isFinite(bias) && bias >= 0.2 && bias <= 5) {
+                return bias;
+            }
+        } catch {
+            // A missing or malformed state file starts with neutral bias.
+        }
+        return 1.0;
+    }
+
+    _saveBias() {
+        const tempFile = `${this.c.biasFile}.tmp`;
+        try {
+            fs.writeFileSync(
+                tempFile,
+                JSON.stringify({ bias: this.b, logHash: this.s.logHash }, null, 2),
+                { encoding: "utf8", mode: 0o600 },
+            );
+            fs.renameSync(tempFile, this.c.biasFile);
+        } catch (error) {
+            console.error("[CYBRA] Could not persist parliament bias:", error.message);
+            try {
+                fs.rmSync(tempFile, { force: true });
+            } catch {
+                // Preserve the original persistence error.
+            }
+        }
+    }
+
+    _worker(input, bias, id) {
+        let value = 0;
+        for (let index = 0; index < 20; index += 1) {
+            value += Math.sin(input + id + index) * Math.cos(index);
+        }
+        return value * bias;
+    }
+
+    _core(input, bias, coreId) {
+        const values = [];
+        for (let worker = 0; worker < this.c.workersPerCore; worker += 1) {
+            values.push(this._worker(input, bias, coreId * 100 + worker));
+        }
+        values.sort((a, b) => a - b);
+        return values[Math.floor(values.length / 2)];
+    }
+
+    _level(input, bias, levelId) {
+        const values = [];
+        for (let core = 0; core < this.c.coresPerLevel; core += 1) {
+            values.push(this._core(input, bias, levelId * 1000 + core));
+        }
+        values.sort((a, b) => a - b);
+        return values[Math.floor(values.length / 2)];
+    }
+
+    _consensus(value) {
+        const adjusted = value * (0.98 + 0.04 * Math.sin(Date.now() / 10000));
+        return (value + adjusted) / 2;
+    }
+
+    _repair(previous, current) {
+        if (!Number.isFinite(previous) || !Number.isFinite(current)) {
+            throw new TypeError("Repair values must be finite numbers");
+        }
+
+        const change = Math.abs(current - previous) / (Math.abs(previous) || 1);
+        if (change > this.c.repairThreshold) {
+            this.b *= 0.97;
+        } else {
+            this.b *= 1.001;
+        }
+
+        this.b = Math.min(5, Math.max(0.2, this.b));
+        this._saveBias();
+    }
+
+    blockSeal() {
+        this.s.block();
+        console.warn("[CYBRA] Seal blocked Parliament output");
+    }
+
+    blockParliament() {
+        this.pb = true;
+        console.warn("[CYBRA] Parliament blocked the processing pipeline");
+    }
+
+    process(input, hour = new Date().getHours()) {
+        if (this.pb) {
+            throw new Error("Parliament blocked");
+        }
+
+        const numericInput = Number(input);
+        if (!Number.isFinite(numericInput)) {
+            throw new TypeError("Input must be a finite number");
+        }
+        if (!Number.isInteger(hour) || hour < 0 || hour > 23) {
+            throw new RangeError("Hour must be an integer from 0 to 23");
+        }
+
+        let current = numericInput;
+        if (this.c.timeDeviation.enabled) {
+            if (hour >= 0 && hour < 6) {
+                current *= this.c.timeDeviation.nightFactor;
+            } else if (hour >= 12 && hour < 18) {
+                current *= this.c.timeDeviation.dayFactor;
+            }
+        }
+
+        const signedLevels = [];
+        for (let level = 1; level <= this.c.levels; level += 1) {
+            const localValue = this._level(current, this.b, level);
+            const output = this._consensus(localValue);
+            const signed = this.s.sign({
+                level,
+                input: current,
+                output,
+                bias: this.b,
+                hour,
+            });
+
+            signedLevels.push(signed);
+            this._repair(current, output);
+            current = output;
+        }
+
+        const lastSeal = signedLevels[signedLevels.length - 1];
+        if (!lastSeal || !this.s.verify(lastSeal)) {
+            this.blockSeal();
+            throw new Error("Invalid seal; processing halted");
+        }
+
+        this.h.push({ timestamp: Date.now(), output: current, bias: this.b });
+        if (this.h.length > 50) {
+            this.h.shift();
+        }
+
+        if (Math.abs(this.b - 1.0) > this.c.repairThreshold) {
+            this.blockParliament();
+            throw new Error("Parliament blocked: bias drift exceeded repair threshold");
+        }
+
+        return {
+            output: current,
+            logHash: this.s.logHash.slice(0, 16),
+            levels: signedLevels,
+        };
+    }
+
+    getStatus() {
+        return {
+            bias: this.b,
+            historyLength: this.h.length,
+            lastOutput: this.h.at(-1)?.output,
+            sealBlocked: this.s.isBlocked(),
+            parliamentBlocked: this.pb,
+        };
+    }
+}
