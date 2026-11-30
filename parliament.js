@@ -154,7 +154,7 @@ export class CyberParliament {
             });
 
             signedLevels.push(signed);
-            this._repair(current, output);
+            this._repair(localValue, output);
             current = output;
         }
 
