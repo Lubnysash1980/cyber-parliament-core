@@ -3,8 +3,14 @@
   "version": "1.0.0",
   "type": "module",
   "main": "index.js",
-  "exports": { ".": "./index.js", "./parliament": "./parliament.js", "./seal": "./seal.js" },
-  "dependencies": { "ws": "^8.14.2" },
+  "exports": {
+    ".": "./index.js",
+    "./parliament": "./parliament.js",
+    "./seal": "./seal.js"
+  },
   "author": "Lubnysash1980",
-  "license": "SEE LICENSE IN LICENSE"
+  "license": "SEE LICENSE IN LICENSE",
+  "scripts": {
+    "test": "node --test"
+  }
 }
