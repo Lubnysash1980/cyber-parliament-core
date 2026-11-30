@@ -1,5 +1,17 @@
 # Cyber Parliament Core
-AI Parliament with self-healing, double seal, mutual blocking, 3% repair.
+
+Node.js ES module providing the `CyberParliament` processing class and SHA-256 seal utilities.
+
+## Install
+
 ```bash
-npm install git+https://github.com/Lubnysash1980/cyber-parliament-core.git
+npm ci
 ```
+
+## Test
+
+```bash
+npm test
+```
+
+The test suite covers SHA-256 and double-SHA-256 byte handling, seal verification and blocking, parliament configuration, and state persistence.
