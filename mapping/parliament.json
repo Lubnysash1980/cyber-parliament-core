@@ -1,0 +1,179 @@
+{
+  "schema": 1,
+  "version": "1.0.0",
+  "status": "SPECIFICATION_ONLY",
+  "master_mapping": {
+    "path": "PARLIAMENT-MAPPING.md",
+    "commit": "56cbf114c3cd64d57d4138e3e0b48cc830eda780"
+  },
+  "components": [
+    {
+      "id": "P01",
+      "name": "CORE",
+      "duty": "Управління завданням, версія мапінгу, маршрутизація, рішення і журнал станів.",
+      "output": "План, стан, рішення, перелік необхідних доказів."
+    },
+    {
+      "id": "P02",
+      "name": "IT",
+      "duty": "Аналіз коду, реалізація в окремій гілці, паралельні незалежні роботи, тести й регресія.",
+      "output": "PR, точний SHA, журнал тестів, перелік змін."
+    },
+    {
+      "id": "P03",
+      "name": "OPS",
+      "duty": "Ізольовані runner-и Action, спостереження за HUB, середовище й перевірка розгортання.",
+      "output": "Receipt запуску, стан середовища, план відкату."
+    },
+    {
+      "id": "P04",
+      "name": "SAFETY",
+      "duty": "Модель загроз, права, секрети, фінансові обмеження; право зупинити операцію.",
+      "output": "Висновок PASS/BLOCKED із причинами та межами."
+    },
+    {
+      "id": "P05",
+      "name": "NEURO",
+      "duty": "Діагностика невдалих сценаріїв, класифікація причин і пропозиція виправлень.",
+      "output": "Діагноз, відтворюваний тест, пропозиція Fix."
+    },
+    {
+      "id": "P06",
+      "name": "FIX",
+      "duty": "Відтворюване виправлення або ізольоване відновлення із перевіреної збірки.",
+      "output": "Новий SHA, результати повторних тестів і rollback plan."
+    },
+    {
+      "id": "P07",
+      "name": "HASH",
+      "duty": "Перевірка цілісності вихідних ревізій, маніфестів та артефактів.",
+      "output": "Хеші, manifest, результат перевірки."
+    },
+    {
+      "id": "P08",
+      "name": "BUILDER",
+      "duty": "Створення каталогу перевірених збірок, пакування і вибір за профілем.",
+      "output": "Digest збірки, профіль, рівень доказів, рецепт restore."
+    },
+    {
+      "id": "P09",
+      "name": "GPT",
+      "duty": "Інтерфейс власника, структуровані пропозиції, читання санкціонованих доказів.",
+      "output": "Пропозиція task_id, опис, узгоджені цілі, звіт стану."
+    },
+    {
+      "id": "P10",
+      "name": "FINANCE",
+      "duty": "Ledger, звірка, G1–G8, перевірка готовності окремо від авторизації транзакції.",
+      "output": "Звіт gate-by-gate і незалежні підтвердження для live."
+    },
+    {
+      "id": "P11",
+      "name": "QA",
+      "duty": "Незалежно повторити тести точного SHA, перевірити повноту, хеші та незаявлені пропуски.",
+      "output": "Вердикт, receipt, fail/skip/blocked, покриття."
+    },
+    {
+      "id": "P12",
+      "name": "MAPPING",
+      "duty": "Підтримка канонічних ID сценаріїв, залежностей і матриці приймання.",
+      "output": "Версія карти, diff, traceability сценаріїв."
+    }
+  ],
+  "states": [
+    "INTAKE",
+    "MAPPED",
+    "PLANNED",
+    "IMPLEMENTED",
+    "TESTED",
+    "VERIFIED",
+    "REVIEWED",
+    "PACKED",
+    "APPROVED_FOR_ACTION",
+    "RECEIPT",
+    "BLOCKED",
+    "FAILED"
+  ],
+  "transitions": [
+    [
+      "INTAKE",
+      "MAPPED"
+    ],
+    [
+      "MAPPED",
+      "PLANNED"
+    ],
+    [
+      "PLANNED",
+      "IMPLEMENTED"
+    ],
+    [
+      "IMPLEMENTED",
+      "TESTED"
+    ],
+    [
+      "TESTED",
+      "VERIFIED"
+    ],
+    [
+      "VERIFIED",
+      "REVIEWED"
+    ],
+    [
+      "REVIEWED",
+      "PACKED"
+    ],
+    [
+      "PACKED",
+      "APPROVED_FOR_ACTION"
+    ],
+    [
+      "APPROVED_FOR_ACTION",
+      "RECEIPT"
+    ],
+    [
+      "TESTED",
+      "FAILED"
+    ],
+    [
+      "FAILED",
+      "PLANNED"
+    ]
+  ],
+  "control": {
+    "block_on_unknown": true,
+    "exact_head_required": true,
+    "review_required": [
+      "IT",
+      "OPS",
+      "SAFETY",
+      "QA"
+    ],
+    "static_review_is_execution": false,
+    "legacy_executor_dispatch": false,
+    "runner_policy": "explicit_allowlist_path_b",
+    "owner_action_authorization_required": true,
+    "production_ready": false,
+    "financial_posting": false,
+    "live_gate_evidence_separate": true,
+    "transaction_authorization_separate": true,
+    "skip_counts_as_pass": false
+  },
+  "evidence_fields": [
+    "schema",
+    "task_id",
+    "mapping_version",
+    "scenario_ids",
+    "repository",
+    "base_sha",
+    "head_sha",
+    "runner_profile",
+    "test_summary",
+    "evidence_sha256",
+    "review_decisions",
+    "state",
+    "exit_code",
+    "production_ready",
+    "financial_posting"
+  ]
+}
