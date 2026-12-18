@@ -181,6 +181,33 @@ export class CyberParliament {
         };
     }
 
+    // Route an observation, never an executable request or an approval.
+    routeLedgerFeedback(packet, expectedHead, expectedCycle) {
+        if (this.pb || this.s.isBlocked()) throw new Error("Parliament blocked");
+        const fields = ["schema", "head", "cycle", "status_sha256", "failures",
+            "lanes", "state", "runtime_dispatch", "financial_posting", "production_ready"];
+        if (!packet || Object.keys(packet).length !== fields.length ||
+            !fields.every(key => Object.hasOwn(packet, key)) ||
+            packet.schema !== "ledger-feedback-v1" ||
+            typeof expectedHead !== "string" || !/^[a-f0-9]{40}$/.test(expectedHead) ||
+            packet.head !== expectedHead || packet.cycle !== expectedCycle ||
+            !Number.isSafeInteger(expectedCycle) || expectedCycle < 1 ||
+            typeof packet.status_sha256 !== "string" || !/^[a-f0-9]{64}$/.test(packet.status_sha256) ||
+            packet.runtime_dispatch !== false || packet.financial_posting !== false ||
+            packet.production_ready !== false) throw new Error("Invalid Ledger observation");
+        const { failures, lanes, state } = packet;
+        const allowed = ["inventory", "qa", "integration", "autofix_fixture"];
+        if (!Number.isInteger(failures) || failures < 0 || failures > 4 ||
+            !Array.isArray(lanes) || lanes.length > allowed.length ||
+            !lanes.every(x => allowed.includes(x)) || new Set(lanes).size !== lanes.length ||
+            Boolean(lanes.length) !== Boolean(failures) ||
+            state !== (failures ? "FAILED" : "TESTED")) throw new Error("Invalid repair evidence");
+        const route = failures === 4 ? ["GPT", "PARLIAMENT", "MANUAL_REVIEW"] :
+            failures ? ["GPT", "PARLIAMENT", "IT", "NEURO", "BINARY_FIX", "SMART_DUMP", "GPT"] :
+                ["GPT", "PARLIAMENT", "IT", "QA", "SAFETY", "OPS", "GPT"];
+        return { ...packet, lanes: [...lanes], route, approved: false, dispatch: false };
+    }
+
     getStatus() {
         return {
             bias: this.b,
