@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "task_id": "CORE-2-SANDBOX-DISCOVERY",
+  "state": "BLOCKED",
+  "sources": [
+    {
+      "repository": "Lubnysash1980/PM2",
+      "path": "mapping/gpt-subscription/proposal.json",
+      "blob": "f8e62811b6abc8470ffc96167e4d92328d81b66c",
+      "mode": "PM2_ONLY",
+      "path_b": true,
+      "runner_profile": null,
+      "scope": "payment preparation and quote only; not general task intake"
+    },
+    {
+      "repository": "Lubnysash1980/cybra-parliament-pm2-observer",
+      "path": "mapping/action/parliament-observer.json",
+      "blob": "e97c8353b6c109ae9f85d9cbcb581bfedfa88f55",
+      "scope": "read-only observer",
+      "reported_synthetic_pass": 13,
+      "actual_android_receipt": false,
+      "cloud_plugin_invoked": false
+    }
+  ],
+  "android_plugin_package_lookup": "404; interface not verified",
+  "required_roundtrip": [
+    "verify authorized runner identity",
+    "verify fresh heartbeat",
+    "submit separately authorized nonfinancial test with unique task and correlation IDs",
+    "verify authenticated intake acknowledgement",
+    "verify response matches task and exact SHA",
+    "verify queue counts and replay rejection"
+  ],
+  "actual_roundtrip": "NOT_RUN",
+  "queue_depth": null,
+  "receipt": null,
+  "runtime_dispatch": false,
+  "financial_posting": false,
+  "production_ready": false,
+  "ledger": "PENDING"
+}
