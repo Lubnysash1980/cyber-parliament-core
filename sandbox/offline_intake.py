@@ -101,10 +101,12 @@ class Sandbox:
                            (request["task_id"], request["correlation_id"], canonical(request), canonical(ack)))
         return ack
 
-    def process_one(self):
+    def process_one(self, task_id=None):
+        if task_id is not None and not valid_id(task_id):
+            raise Blocked("ID_INVALID")
         with self.db:
             self.db.execute("BEGIN IMMEDIATE")
-            row = self.db.execute("SELECT request,ack FROM tasks WHERE state='QUEUED' ORDER BY rowid LIMIT 1").fetchone()
+            row = self.db.execute("SELECT request,ack FROM tasks WHERE state='QUEUED' AND (? IS NULL OR task_id=?) ORDER BY rowid LIMIT 1", (task_id, task_id)).fetchone()
             if row is None:
                 return None
             request, ack = map(json.loads, row)
