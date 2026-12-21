@@ -33,11 +33,20 @@
     "receipt_integrity",
     "queue_statistics",
     "expiry",
-    "persistence"
+    "persistence",
+    "stdio_roundtrip",
+    "idempotent_retry",
+    "resume_queued",
+    "targeted_processing",
+    "malformed_json",
+    "head_mismatch",
+    "conflicting_retry"
   ],
   "files": {
     "implementation": "sandbox/offline_intake.py",
-    "tests": "sandbox/test_offline_intake.py"
+    "tests": "sandbox/test_offline_intake.py",
+    "response_adapter": "sandbox/offline_response.py",
+    "response_tests": "sandbox/test_offline_response.py"
   },
   "receipt_scope": "Local offline integrity only, not an authenticated external receipt or proof of the asserted revision.",
   "limits": {
@@ -56,7 +65,35 @@
   "blockers": [
     "RUNNER_PROFILE_UNVERIFIED",
     "DEVICE_RECEIPT_MISSING",
-    "INDEPENDENT_REVIEW_MISSING"
+    "INDEPENDENT_REVIEW_MISSING",
+    "ANDROID_PM2_INTERFACE_UNVERIFIED"
   ],
-  "acceptance": "Re-run exact saved artifacts, then independent reviews and an owner-authorized external nonfinancial intake test; no changes to running HUB or PM2."
+  "acceptance": "Re-run exact saved artifacts, then independent reviews and an owner-authorized external nonfinancial intake test; no changes to running HUB or PM2.",
+  "transport": {
+    "kind": "LOCAL_STDIO",
+    "max_request_bytes": 4096,
+    "operation": "health_check",
+    "exact_retry": "returns stored ack/result; no duplicate",
+    "conflict": "REQUEST_ID_CONFLICT",
+    "head_check": "matches separately supplied value; not checkout proof",
+    "android_pm2_compatible": "UNVERIFIED",
+    "external_roundtrip": "NOT_RUN",
+    "reason_codes": [
+      "REQUEST_TOO_LARGE",
+      "JSON_INVALID",
+      "DUPLICATE_JSON_KEY",
+      "SCHEMA_INVALID",
+      "ID_INVALID",
+      "OPERATION_NOT_ALLOWED",
+      "EXPECTED_HEAD_INVALID",
+      "HEAD_MISMATCH",
+      "MAPPING_MISMATCH",
+      "EXPIRY_INVALID",
+      "REQUEST_ID_CONFLICT",
+      "ACK_INTEGRITY_INVALID",
+      "RESULT_INTEGRITY_INVALID",
+      "LOCAL_STATE_UNAVAILABLE",
+      "QUEUE_LIMIT"
+    ]
+  }
 }
