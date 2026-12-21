@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "status": "PROPOSED_BLOCKED",
+  "task_id": "CORE-2-SANDBOX-DISCOVERY",
+  "issue": 2,
+  "base_sha": "a41e8ae1de4cfaccf62776e59fffe50c5e78a021",
+  "registry_sha": "d75824d9270e682b9f6a5e761b70df07ac8a48c2",
+  "ops_contract_sha": "09c54de00b93832e2a7888840cd2f17762891e32",
+  "responsible": [
+    "P01",
+    "P03",
+    "P12"
+  ],
+  "review_required": [
+    "P02",
+    "P03",
+    "P04",
+    "P11"
+  ],
+  "sandbox": {
+    "id": null,
+    "endpoint_ref": null,
+    "runner_profile": null,
+    "heartbeat": null,
+    "queue_depth": null,
+    "state": "UNVERIFIED"
+  },
+  "candidate_scenarios": [
+    "discovery",
+    "health",
+    "intake_ack",
+    "duplicate_rejection",
+    "unknown_runner_rejection",
+    "receipt_verification",
+    "queue_statistics"
+  ],
+  "receipt_required": [
+    "sandbox_id",
+    "task_id",
+    "correlation_id",
+    "accepted_at",
+    "runner_profile",
+    "head_sha",
+    "evidence_sha256",
+    "provenance"
+  ],
+  "blockers": [
+    "SANDBOX_ACCESS_UNAVAILABLE",
+    "RECEIPT_MISSING",
+    "RUNNER_PROFILE_UNVERIFIED"
+  ],
+  "runtime_dispatch": false,
+  "execution_enabled": false,
+  "production_ready": false,
+  "financial_posting": false,
+  "ledger": "PENDING",
+  "acceptance": "P03 independently verifies identity, heartbeat and allowlisted profile; P04 and P11 verify evidence; separately authorized offline nonfinancial intake test returns genuine receipt. Candidate scenarios require P12 canonical IDs. No dispatch or live changes."
+}
