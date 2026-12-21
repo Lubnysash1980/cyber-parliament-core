@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "task_id": "CORE-2-SANDBOX-DISCOVERY",
+  "status": "OFFLINE_CANDIDATE",
+  "base_sha": "07606a94456573ea395b269a95ae254bc1c54d0a",
+  "master_mapping": "a41e8ae1de4cfaccf62776e59fffe50c5e78a021",
+  "registry_sha": "d75824d9270e682b9f6a5e761b70df07ac8a48c2",
+  "ops_contract_sha": "09c54de00b93832e2a7888840cd2f17762891e32",
+  "responsible": [
+    "P01",
+    "P02",
+    "P03",
+    "P12"
+  ],
+  "review_required": [
+    "IT",
+    "OPS",
+    "SAFETY",
+    "QA"
+  ],
+  "canonical_scenario_ids": [],
+  "scenario_ids_reason": "Infrastructure candidates; P12 must approve canonical IDs; no Ledger IDs changed.",
+  "profile": "offline-intake-v1",
+  "allowed_operations": [
+    "health_check"
+  ],
+  "candidate_scenarios": [
+    "discovery",
+    "health",
+    "intake_ack",
+    "duplicate_rejection",
+    "unknown_operation_rejection",
+    "receipt_integrity",
+    "queue_statistics",
+    "expiry",
+    "persistence"
+  ],
+  "files": {
+    "implementation": "sandbox/offline_intake.py",
+    "tests": "sandbox/test_offline_intake.py"
+  },
+  "receipt_scope": "Local offline integrity only, not an authenticated external receipt or proof of the asserted revision.",
+  "limits": {
+    "queue": 100,
+    "records": 1000
+  },
+  "runtime_dispatch": false,
+  "execution_enabled": false,
+  "production_ready": false,
+  "financial_posting": false,
+  "ledger": "PENDING",
+  "path_b_runner": null,
+  "actual_android_receipt": false,
+  "cloud_plugin_invoked": false,
+  "external_roundtrip": "NOT_RUN",
+  "blockers": [
+    "RUNNER_PROFILE_UNVERIFIED",
+    "DEVICE_RECEIPT_MISSING",
+    "INDEPENDENT_REVIEW_MISSING"
+  ],
+  "acceptance": "Re-run exact saved artifacts, then independent reviews and an owner-authorized external nonfinancial intake test; no changes to running HUB or PM2."
+}
